@@ -15,61 +15,41 @@ namespace WindowsFormsApp1
 {
     public partial class Form1 : Form
     {
-        List<Mods> mods = new List<Mods>();
-        private string filePath = "mods.txt";
-
         public Form1()
         {
             InitializeComponent();
-            if (File.Exists(filePath))
-            {
-                string[] lines = File.ReadAllLines(filePath);
-                foreach (string line in lines)
-                {
-                    string[] parts = line.Split('|');
-                    if (parts.Length == 3)
-                    {
-                        Mods loadedMod = new Mods(parts[0], parts[1], parts[2]);
-                        mods.Add(loadedMod);
-                        listBox1.Items.Add(loadedMod);
-                    }
-                }
-            }
         }
+
+        private void textBox1_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            if (e.KeyChar == '.')
+            {
+                e.KeyChar = ',';
+            }
+            if (char.IsDigit(e.KeyChar) || char.IsControl(e.KeyChar))
+            {
+                return;
+
+            }
+            if ( e.KeyChar == ',' && !textBox1.Text.Contains(",") && textBox1.Text.Length > 0)
+            {
+                return;
+            }
+            e.Handled = true;
+        }
+
         private void button1_Click(object sender, EventArgs e)
         {
-            if (string.IsNullOrWhiteSpace(txtName.Text) ||
-             string.IsNullOrWhiteSpace(txtVerison.Text) ||
-            string.IsNullOrWhiteSpace(txtCategory.Text) ) return;
-
-            Mods newMod = new Mods(txtName.Text, txtVerison.Text, txtCategory.Text);
-            mods.Add(newMod);
-            listBox1.Items.Add(newMod);
-           
-           SaveModsToFile();
-
-            txtName.Clear();
-            txtVerison.Clear();
-            txtCategory.Clear();
-        }
-
-        private void button2_Click(object sender, EventArgs e)
-        {
-            if (listBox1.SelectedItem != null)
+            if (double.TryParse(textBox1.Text, out double value))
             {
-                mods.Remove((Mods)listBox1.SelectedItem);
-                listBox1.Items.Remove(listBox1.SelectedItem);
-                SaveModsToFile();
+                label1.Text = $"You entered: {value}";
             }
-        }
-        private void SaveModsToFile()
-        {
-            List<string> lines = new List<string>();
-            foreach (Mods mod in mods)
+            else
             {
-                lines.Add($"{mod.Name}|{mod.Version}|{mod.Category}");
+                label1.Text = "Invalid input. Please enter a valid number.";
             }
-            File.WriteAllLines(filePath, lines);
+
+
         }
     }
 }
