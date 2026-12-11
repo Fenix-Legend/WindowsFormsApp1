@@ -20,36 +20,43 @@ namespace WindowsFormsApp1
             InitializeComponent();
         }
 
-        private void textBox1_KeyPress(object sender, KeyPressEventArgs e)
-        {
-            if (e.KeyChar == '.')
-            {
-                e.KeyChar = ',';
-            }
-            if (char.IsDigit(e.KeyChar) || char.IsControl(e.KeyChar))
-            {
-                return;
-
-            }
-            if ( e.KeyChar == ',' && !textBox1.Text.Contains(",") && textBox1.Text.Length > 0)
-            {
-                return;
-            }
-            e.Handled = true;
-        }
-
         private void button1_Click(object sender, EventArgs e)
         {
-            if (double.TryParse(textBox1.Text, out double value))
+            OpenFileDialog openFileDialog = new OpenFileDialog();
+            openFileDialog.Filter = "Текстові файли (*.txt)|*.txt|Всі файли (*.*)|*.*";
+            if (openFileDialog.ShowDialog() == DialogResult.OK)
             {
-                label1.Text = $"You entered: {value}";
+                textBox1.Text = File.ReadAllText(openFileDialog.FileName);
             }
-            else
-            {
-                label1.Text = "Invalid input. Please enter a valid number.";
-            }
+        }
 
+        private void button2_Click(object sender, EventArgs e)
+        {
+            printDialog1.Document = printDocument1;
+            if (printDialog1.ShowDialog() == DialogResult.OK)
+            {
+                printDocument1.Print();
+            }
+        }
+
+        private void printDocument1_PrintPage(object sender, System.Drawing.Printing.PrintPageEventArgs e)
+        {
+            e.Graphics.DrawString(
+        textBox1.Text,
+        textBox1.Font,
+        Brushes.Black,
+        e.MarginBounds);
+        }
+
+        private void button3_Click(object sender, EventArgs e)
+        { 
+            SaveFileDialog saveFileDialog = new SaveFileDialog();
+            saveFileDialog.Filter = "Текстові файли (*.txt)|*.txt|Всі файли (*.*)|*.*";
+            if (saveFileDialog.ShowDialog() == DialogResult.OK)
+            {
+                File.WriteAllText(saveFileDialog.FileName, textBox1.Text);
+            }
 
         }
     }
-}
+    }
